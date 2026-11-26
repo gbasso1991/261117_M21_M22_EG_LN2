@@ -86,7 +86,8 @@ print('\nInformacion importante: ')
 print('  CH1: Centro del criovial (temp_C)\n  CH2: Borde del criovial (temp_B)\n') 
 
 campos = {'100dA':(10.0*pendiente_HvsI+ordenada_HvsI)/1000,
-          '075dA':(7.5*pendiente_HvsI+ordenada_HvsI)/1000,}
+          '075dA':(7.5*pendiente_HvsI+ordenada_HvsI)/1000,
+          '000dA':0.0}
 
 
 #%% ploteo individual para recortar 
@@ -146,7 +147,9 @@ for p in temps_M21:
     elif '5mL' in p and '075dA' in p:
         ax3.plot(time,temp_C,'C1-',label=f'{campos["075dA"]:.1f} kA/m  - Centro') 
         ax3.plot(time,temp_B,'C1-.',label=f'{campos["075dA"]:.1f} kA/m  - Borde')    
-   
+    elif '5mL' in p and '000dA' in p:
+        ax3.plot(time,temp_C,'C2-',label=f'{campos["000dA"]:.1f} kA/m  - Centro') 
+        ax3.plot(time,temp_B,'C2-.',label=f'{campos["000dA"]:.1f} kA/m  - Borde')
 for a in (ax1,ax2,ax3):
     a.grid()
     a.legend(loc='best',shadow=True,frameon=True,ncol=1)
@@ -158,7 +161,7 @@ plt.suptitle(titulo_1)
 
 #%% M22 Comparo por volumen
 titulo_2 = 'M22 Comparativa por volumen\nEG51% + FF49% --> LN2 --> 300 kHz & 38 / 29 kA/m '
-labels = ['']
+
 fig2,(ax1,ax2,ax3) = plt.subplots(3,1,figsize=(10,12),sharex=True,constrained_layout=True)
 ax1.set_title('1 mL',loc='left')
 ax2.set_title('2 mL',loc='left')
@@ -187,7 +190,9 @@ for p in temps_M22:
     elif '5mL' in p and '075dA' in p:
         ax3.plot(time,temp_C,'C1-',label=f'{campos["075dA"]:.1f} kA/m  - Centro') 
         ax3.plot(time,temp_B,'C1-.',label=f'{campos["075dA"]:.1f} kA/m  - Borde')    
-   
+    elif '5mL' in p and '000dA' in p:
+        ax3.plot(time,temp_C,'C2-',label=f'{campos["000dA"]:.1f} kA/m  - Centro') 
+        ax3.plot(time,temp_B,'C2-.',label=f'{campos["000dA"]:.1f} kA/m  - Borde')
 for a in (ax1,ax2,ax3):
     a.grid()
     a.legend(loc='best',shadow=True,frameon=True,ncol=1)
@@ -468,66 +473,6 @@ plt.suptitle('M21 - EG51% + FF49%\nCalentamiento RF - Sin TF')
 
 
 
-
-
-
-#%% Calentamiento Centro y Borde CON Transicion de Fase
-fig_cal_con_TF, (ax,bx,cx) = plt.subplots(3,1,figsize=(10,9),sharex=True,constrained_layout=True)
-ax.set_title('Centro (CH1)',loc='left')
-bx.set_title('Borde (CH2)',loc='left')
-cx.set_title('Diferencia de Temperatura',loc='left')
-
-ainset=ax.inset_axes([0.5,0.11,0.48,0.43])
-ainset.grid()
-for i,p in enumerate(paths_300kHz[4:]):
-    _,time,temp_C,temp_B = lector_templog(p,sincronizo_CH1_t=10)
-    _,_,(t_cal_C,T_cal_C),(t_cal_B,T_cal_B) = separa_enfriamiento_calentamiento(time,temp_C,temp_B)
-    if t_cal_C is None:
-        continue
-    ax.plot(t_cal_C,T_cal_C,'-',label=labels[i])
-    bx.plot(t_cal_B,T_cal_B,'-',label=labels[i])
-    cx.plot(t_cal_C,T_cal_C-T_cal_B,'-',label=labels[i])
-    indx_max_T_C = np.argmax(T_cal_C)
-    ax.axhspan(ymin=-60,ymax=-40,color='tab:purple',alpha=0.1)
-    bx.axhspan(ymin=-60,ymax=-40,color='tab:purple',alpha=0.1)
-    ainset.axhspan(ymin=-60,ymax=-40,color='tab:purple',alpha=0.1)
-    # bx.axvline(t_cal_C[indx_max_T_C],c=C[i],ls='--',lw=0.8)
-    cx.axvline(t_cal_C[indx_max_T_C],c=C[i],ls='--',lw=0.8)
-    ainset.plot(t_cal_C,T_cal_C,'-')
-    ainset.set_xlim(110,310)
-    ainset.set_ylim(-70,-30)
-    
-cx.set_xlabel('t (s)')
-cx.set_xlim(-5,400)
-
-for a in (ax,bx,cx):
-    a.grid()
-    a.legend(title='H$_0$ (kA/m)',loc='upper left',shadow=True,frameon=True,ncol=2)
-    a.set_ylabel('T (°C)')
-plt.suptitle('M22 - EG51% + FF49%\nCalentamiento RF - Con TF')
-
-
-#%% Salvo figuras de templogs
-fig11.savefig('M22_EG51_FF49_LN2_300kHz_150dA_1',dpi=300)
-fig12.savefig('M22_EG51_FF49_LN2_300kHz_150dA_2',dpi=300)
-fig21.savefig('M22_EG51_FF49_LN2_300kHz_125dA_1',dpi=300)
-fig22.savefig('M22_EG51_FF49_LN2_300kHz_125dA_2',dpi=300)
-fig31.savefig('M22_EG51_FF49_LN2_300kHz_100dA_1',dpi=300)
-fig32.savefig('M22_EG51_FF49_LN2_300kHz_100dA_2',dpi=300)
-fig41.savefig('M22_EG51_FF49_LN2_300kHz_090dA_1',dpi=300)
-fig42.savefig('M22_EG51_FF49_LN2_300kHz_090dA_2',dpi=300)
-fig51.savefig('M22_EG51_FF49_LN2_300kHz_085dA_1',dpi=300)
-fig52.savefig('M22_EG51_FF49_LN2_300kHz_085dA_2',dpi=300)
-fig61.savefig('M22_EG51_FF49_LN2_300kHz_080dA_1',dpi=300)
-fig62.savefig('M22_EG51_FF49_LN2_300kHz_080dA_2',dpi=300)
-fig71.savefig('M22_EG51_FF49_LN2_300kHz_075dA_1',dpi=300)
-fig72.savefig('M22_EG51_FF49_LN2_300kHz_075dA_2',dpi=300)   
-fig81.savefig('M22_EG51_FF49_LN2_300kHz_060dA_1',dpi=300)
-fig82.savefig('M22_EG51_FF49_LN2_300kHz_060dA_2',dpi=300)
-fig_enf.savefig('M22_EG51_FF49_LN2_300kHz_Enfriamiento',dpi=300)
-fig_cal.savefig('M22_EG51_FF49_LN2_300kHz_Calentamiento',dpi=300)
-fig_cal_sin_TF.savefig('M22_EG51_FF49_LN2_300kHz_Calentamiento_sin_TF',dpi=300)
-fig_cal_con_TF.savefig('M22_EG51_FF49_LN2_300kHz_Calentamiento_con_TF',dpi=300)
 
 #%% Curvatura
 fig1,(ax,ax2,ax3) = plt.subplots(3,1,figsize=(10,10),constrained_layout=True)
